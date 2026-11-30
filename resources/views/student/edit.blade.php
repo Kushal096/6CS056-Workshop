@@ -1,28 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Student</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title', 'Edit Student')
+
+@section('content')
     <h1>Edit Student</h1>
 
-    <form action="/students/{{ $student->id }}" method="POST">
+    <form action="{{ route('students.update', $student) }}" method="POST">
         @csrf
         @method('PUT')
 
-        @if ($errors->any())
-            <div>
-                <h3>Please fix the following errors:</h3>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        @include('partials.errors')
 
         <div>
             <label for="name">Name</label>
@@ -54,7 +41,7 @@
 
         <div>
             <label for="date_of_birth">Date of Birth</label>
-            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', $student->date_of_birth) }}">
+            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', $student->date_of_birth?->format('Y-m-d')) }}">
         </div>
 
         <br>
@@ -64,9 +51,7 @@
 
     <br>
 
-    <a href="/students/{{ $student->id }}">Back to Detail</a>
+    <a href="{{ route('students.show', $student) }}">Back to Detail</a>
     |
-    <a href="/students">Back to Students</a>
-
-</body>
-</html>
+    <a href="{{ route('students.index') }}">Back to Students</a>
+@endsection

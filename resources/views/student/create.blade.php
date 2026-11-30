@@ -1,27 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Student</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title', 'Create Student')
+
+@section('content')
     <h1>Create Student</h1>
 
-    <form action="/students" method="POST">
+    <form action="{{ route('students.store') }}" method="POST">
         @csrf
 
-        @if ($errors->any())
-            <div>
-                <h3>Please fix the following errors:</h3>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        @include('partials.errors')
 
         <div>
             <label for="name">Name</label>
@@ -63,7 +50,5 @@
 
     <br>
 
-    <a href="/students">Back to Students</a>
-
-</body>
-</html>
+    <a href="{{ route('students.index') }}">Back to Students</a>
+@endsection

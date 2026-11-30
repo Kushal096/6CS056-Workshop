@@ -1,12 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course Detail</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title', 'Course Detail')
+
+@section('content')
     <h1>Course Detail</h1>
 
     <p><strong>ID:</strong> {{ $course->id }}</p>
@@ -19,9 +15,7 @@
 
     <br>
 
-    <a href="/courses/{{ $course->id }}/edit">Edit</a>
+    <a href="{{ route('courses.edit', $course) }}">Edit</a>
     |
-    <a href="/courses">Back to Courses</a>
-
-</body>
-</html>
+    <a href="{{ route('courses.index') }}">Back to Courses</a>
+@endsection

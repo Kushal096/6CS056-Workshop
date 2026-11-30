@@ -1,19 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Students</title>
-</head>
-<body>
+@extends('layouts.app')
 
+@section('title', 'Students')
+
+@section('content')
     <h1>Students</h1>
 
-    @if (session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
-
-    <a href="/students/create">Create Student</a>
+    <a href="{{ route('students.create') }}">Create Student</a>
 
     <table border="1" cellpadding="10">
         <thead>
@@ -35,11 +27,11 @@
                     <td>{{ $student->phone }}</td>
 
                     <td>
-                        <a href="/students/{{ $student->id }}">View</a>
+                        <a href="{{ route('students.show', $student) }}">View</a>
 
-                        <a href="/students/{{ $student->id }}/edit">Edit</a>
+                        <a href="{{ route('students.edit', $student) }}">Edit</a>
 
-                        <form action="/students/{{ $student->id }}" method="POST" style="display:inline">
+                        <form action="{{ route('students.destroy', $student) }}" method="POST" style="display:inline">
                             @csrf
                             @method('DELETE')
 
@@ -54,6 +46,4 @@
             @endforelse
         </tbody>
     </table>
-
-</body>
-</html>
+@endsection
