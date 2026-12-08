@@ -31,4 +31,9 @@ class Course extends Model
             'duration' => 'integer',
         ];
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
