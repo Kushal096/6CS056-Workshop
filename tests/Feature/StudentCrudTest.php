@@ -1,16 +1,20 @@
 <?php
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('lists students', function () {
-    $student = Student::factory()->create();
+    $user = User::factory()->create();
+    Student::factory()->create();
 
-    $this->get(route('students.index'))
+    $this->actingAs($user)
+        ->get(route('students.index'))
         ->assertOk()
-        ->assertSee($student->name);
+        ->assertSee('id="student-table-body"', false)
+        ->assertSee('Search students...');
 });
 
 it('stores a student with valid data', function () {

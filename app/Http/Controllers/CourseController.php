@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,12 +19,36 @@ class CourseController extends Controller
     public function index(Request $request): View
     {
         $courses = $request->user()->role === 'admin'
-            ? Course::latest()->get()
-            : $request->user()->courses()->latest()->get();
+            ? Course::latest()->latest('id')->get()
+            : $request->user()->courses()->latest()->latest('id')->get();
 
         return view('course.list', [
             'courses' => $courses,
         ]);
+    }
+
+    /**
+     * Search courses for the live search box.
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $search = $request->query('search', '');
+        $search = is_string($search) ? $search : '';
+
+        $query = $request->user()->role === 'admin'
+            ? Course::query()
+            : $request->user()->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', '%'.$search.'%');
+        }
+
+        $courses = $query
+            ->latest()
+            ->latest('id')
+            ->get(['id', 'name', 'duration', 'fee', 'difficulty', 'is_active']);
+
+        return response()->json($courses);
     }
 
     /**
