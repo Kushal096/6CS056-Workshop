@@ -93,6 +93,8 @@
     </div>
 
     <script>
+        const coursesSearchUrl = "{{ route('courses.search') }}";
+
         function escapeHtml(value) {
             const div = document.createElement('div');
             div.textContent = value == null ? '' : String(value);
@@ -142,7 +144,7 @@
             courseController = new AbortController();
 
             const params = new URLSearchParams({ search });
-            const url = `/courses/search?${params.toString()}`;
+            const url = `${coursesSearchUrl}?${params.toString()}`;
 
             try {
                 const response = await fetch(url, {

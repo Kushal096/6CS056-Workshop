@@ -10,4 +10,6 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::apiResource('students', StudentController::class)->names('api.students');
-Route::apiResource('courses', CourseController::class)->names('api.courses');
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('courses', CourseController::class)->names('api.courses');
+});

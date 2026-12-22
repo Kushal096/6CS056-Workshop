@@ -1,12 +1,18 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user);
+});
+
 it('lists courses', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->get('/courses')
         ->assertOk()
@@ -45,7 +51,7 @@ it('rejects invalid course data', function () {
 });
 
 it('shows a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->get("/courses/{$course->id}")
         ->assertOk()
@@ -53,7 +59,7 @@ it('shows a course', function () {
 });
 
 it('shows the edit form', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->get("/courses/{$course->id}/edit")
         ->assertOk()
@@ -61,7 +67,7 @@ it('shows the edit form', function () {
 });
 
 it('updates a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->put("/courses/{$course->id}", [
         'name' => 'Updated Course',
@@ -81,7 +87,7 @@ it('updates a course', function () {
 });
 
 it('deletes a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->delete("/courses/{$course->id}")
         ->assertRedirect(route('courses.index'));

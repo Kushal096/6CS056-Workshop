@@ -1,12 +1,25 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    Sanctum::actingAs($this->user);
+});
+
+it('requires authentication', function () {
+    $this->app['auth']->forgetGuards();
+
+    $this->getJson('/api/courses')->assertUnauthorized();
+});
+
 it('lists courses', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->getJson('/api/courses')
         ->assertOk()
@@ -43,7 +56,7 @@ it('rejects invalid course data with 422', function () {
 });
 
 it('shows a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->getJson("/api/courses/{$course->id}")
         ->assertOk()
@@ -52,7 +65,7 @@ it('shows a course', function () {
 });
 
 it('updates a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->putJson("/api/courses/{$course->id}", [
         'name' => 'Updated Course',
@@ -69,10 +82,30 @@ it('updates a course', function () {
 });
 
 it('deletes a course and returns 204', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $this->deleteJson("/api/courses/{$course->id}")
         ->assertNoContent();
 
     $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+});
+
+it('forbids managing a course owned by another user', function () {
+    $course = Course::factory()->create();
+
+    $this->getJson("/api/courses/{$course->id}")->assertForbidden();
+    $this->deleteJson("/api/courses/{$course->id}")->assertForbidden();
+});
+
+it('assigns the authenticated user as the course owner', function () {
+    $this->postJson('/api/courses', [
+        'name' => 'Owned',
+        'description' => 'Owned course',
+        'duration' => 3,
+        'fee' => 10,
+        'difficulty' => 'Easy',
+        'is_active' => true,
+    ])->assertCreated();
+
+    $this->assertDatabaseHas('courses', ['name' => 'Owned', 'user_id' => $this->user->id]);
 });

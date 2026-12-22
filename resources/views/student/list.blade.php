@@ -67,6 +67,7 @@
     </div>
 
     <script>
+        const studentsDataUrl = "{{ route('students.data') }}";
         let currentStudentPage = 1;
         let lastStudentPage = 1;
         let studentController = null;
@@ -133,7 +134,7 @@
                 search: search,
                 page: String(page),
             });
-            const url = `/students/data?${params.toString()}`;
+            const url = `${studentsDataUrl}?${params.toString()}`;
 
             try {
                 const response = await fetch(url, {

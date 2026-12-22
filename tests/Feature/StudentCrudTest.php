@@ -6,12 +6,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user);
+});
+
 it('lists students', function () {
-    $user = User::factory()->create();
     Student::factory()->create();
 
-    $this->actingAs($user)
-        ->get(route('students.index'))
+    $this->get(route('students.index'))
         ->assertOk()
         ->assertSee('id="student-table-body"', false)
         ->assertSee('Search students...');
